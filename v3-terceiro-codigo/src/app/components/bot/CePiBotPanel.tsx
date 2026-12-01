@@ -1,11 +1,18 @@
 import { useState } from "react";
 import { BookOpen, X, Send, FileText, Bot, RefreshCw, Info, HelpCircle } from "lucide-react";
-import { BOT_QUICK, BOT_ANSWERS, BOT_DEFAULT, QUIZ_QUESTIONS } from "@/app/data/bot";
+import { BOT_QUICK, BOT_ANSWERS, BOT_DEFAULT, QUIZ_QUESTIONS, TEACHER_BOT_QUICK, TEACHER_BOT_ANSWERS, TEACHER_BOT_DEFAULT } from "@/app/data/bot";
 import type { AppUser, BotMode, BotMsg } from "@/app/types";
 
 export function CePiBotPanel({ onClose, user }: { onClose:()=>void; user:AppUser }) {
+  const isTeacher = user.role === "teacher";
+  const quickQuestions = isTeacher ? TEACHER_BOT_QUICK : BOT_QUICK;
+  const answers = isTeacher ? TEACHER_BOT_ANSWERS : BOT_ANSWERS;
+  const fallback = isTeacher ? TEACHER_BOT_DEFAULT : BOT_DEFAULT;
+  const greeting = isTeacher
+    ? "Olá, professor! Sou o CePiBot 🤖 Posso mostrar como suas turmas estão usando as atividades, posts e materiais. O que quer saber?"
+    : "Olá! Sou o CePiBot 🤖 Posso ajudar com dúvidas, encontrar conteúdos e gerar simulados. Como posso ajudar?";
   const [mode, setMode] = useState<BotMode>("chat");
-  const [msgs, setMsgs] = useState<BotMsg[]>([{ id:0, me:false, text:"Olá! Sou o CePiBot 🤖 Posso ajudar com dúvidas, encontrar conteúdos e gerar simulados. Como posso ajudar?" }]);
+  const [msgs, setMsgs] = useState<BotMsg[]>([{ id:0, me:false, text:greeting }]);
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const [offline, setOffline] = useState(false);
@@ -21,8 +28,7 @@ export function CePiBotPanel({ onClose, user }: { onClose:()=>void; user:AppUser
     setThinking(true);
     setTimeout(() => {
       setThinking(false);
-      const found = BOT_ANSWERS[text];
-      const res = found ?? BOT_DEFAULT;
+      const res = answers[text] ?? fallback;
       setMsgs(m => [...m, { id:Date.now()+1, me:false, text:res.text, source:res.source }]);
     }, 1200);
   };
@@ -49,7 +55,7 @@ export function CePiBotPanel({ onClose, user }: { onClose:()=>void; user:AppUser
 
       <div className="flex border-b border-border flex-shrink-0">
         <button onClick={() => setMode("chat")} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-colors ${mode==="chat" ? "text-primary border-b-2 border-primary" : "text-muted-foreground hover:text-foreground"}`}>
-          <HelpCircle className="w-3.5 h-3.5" /> Tirar dúvida
+          <HelpCircle className="w-3.5 h-3.5" /> {isTeacher ? "Acompanhar turmas" : "Tirar dúvida"}
         </button>
         <button onClick={startQuiz} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-colors ${mode==="quiz" ? "text-accent border-b-2 border-accent" : "text-muted-foreground hover:text-foreground"}`}>
           <FileText className="w-3.5 h-3.5" /> Gerar simulado
@@ -86,7 +92,7 @@ export function CePiBotPanel({ onClose, user }: { onClose:()=>void; user:AppUser
           )}
           {msgs.length===1 && !thinking && (
             <div className="space-y-1 mt-1">
-              {BOT_QUICK.map(q => <button key={q} onClick={() => send(q)} className="w-full text-left text-xs bg-secondary text-secondary-foreground rounded-xl px-3 py-2 hover:bg-primary hover:text-white transition-colors">{q}</button>)}
+              {quickQuestions.map(q => <button key={q} onClick={() => send(q)} className="w-full text-left text-xs bg-secondary text-secondary-foreground rounded-xl px-3 py-2 hover:bg-primary hover:text-white transition-colors">{q}</button>)}
             </div>
           )}
         </div>
@@ -130,7 +136,7 @@ export function CePiBotPanel({ onClose, user }: { onClose:()=>void; user:AppUser
       {mode==="chat" && (
         <div className="flex items-center gap-2 px-3 py-3 border-t border-border flex-shrink-0">
           <input className="flex-1 bg-muted rounded-2xl px-3 py-2 text-xs outline-none disabled:opacity-50"
-            placeholder={offline ? "CePiBot indisponível..." : "Pergunte algo..."}
+            placeholder={offline ? "CePiBot indisponível..." : isTeacher ? "Pergunte sobre suas turmas..." : "Pergunte algo..."}
             value={input} onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key==="Enter" && send(input)}
             disabled={offline||thinking} />

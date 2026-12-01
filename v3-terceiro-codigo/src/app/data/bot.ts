@@ -8,6 +8,24 @@ export const BOT_ANSWERS: Record<string, { text:string; source:string }> = {
   "Onde acho materiais de Ciências?": { text:"🔬 Materiais de Ciências:\n📁 1º Bim: Seres vivos, Célula\n📁 2º Bim: Fotossíntese, Nutrição\n📁 3º Bim: Sistema solar, Clima\n📁 4º Bim: Física e Química\n\nClique em Biblioteca no menu!", source:"Ciências › Todos os Bimestres" },
 };
 
+export const TEACHER_BOT_QUICK = [
+  "Quantos alunos viram a atividade de frações?",
+  "Quem ainda não entregou a atividade?",
+  "Quantas pessoas viram meu último post?",
+  "Qual turma está com a menor média?",
+  "Quais materiais foram mais acessados?",
+];
+
+export const TEACHER_BOT_ANSWERS: Record<string, { text:string; source:string }> = {
+  "Quantos alunos viram a atividade de frações?": { text:"📊 Frações equivalentes — Exercícios (5º Ano B)\n• Visualizaram: 6 de 7 alunos (86%)\n• Entregaram: 5 de 7 (71%)\n• Acerto médio: 78%\n\nA questão 2 (2/3 + 1/6) teve mais erros: 3 alunos marcaram 3/9.", source:"Relatório de atividades › 5º Ano B" },
+  "Quem ainda não entregou a atividade?":       { text:"⏰ Frações equivalentes — prazo 22/09\n\nAinda não entregaram:\n• Gabriel M. — abriu a atividade, não enviou\n• Pedro H. — não abriu\n\nSugestão: os dois estão com média abaixo de 7. Vale um lembrete individual.", source:"Relatório de atividades › 5º Ano B" },
+  "Quantas pessoas viram meu último post?":     { text:"👀 Post “Exercícios de frações para o 5º Ano B”\n• Visualizações: 24 (7 alunos e 17 responsáveis)\n• Curtidas: 18\n• Comentários: 4\n\nO pico de acessos foi entre 19h e 21h.", source:"Engajamento do feed › Últimos 7 dias" },
+  "Qual turma está com a menor média?":         { text:"📉 Médias de Matemática (1º e 2º bimestre)\n• 7º Ano A: 7,9\n• 5º Ano B: 7,5\n• 6º Ano C: 7,1 ← menor\n\nNo 6º Ano C, Rafael S. está com 4,5. Abra Conta › Notas das turmas para ver por aluno.", source:"Notas das turmas › Matemática" },
+  "Quais materiais foram mais acessados?":      { text:"📚 Mais acessados nesta semana\n1. Videoaula: MMC e MDC — 41 acessos\n2. Lista de frações (PDF) — 33 acessos\n3. Resumo: porcentagem — 12 acessos\n\nO 6º Ano C quase não abriu o resumo de porcentagem.", source:"Biblioteca › Matemática" },
+};
+
+export const TEACHER_BOT_DEFAULT = { text:"Posso responder sobre visualizações e entregas de atividades, engajamento dos seus posts, médias das turmas e materiais mais acessados. Tente uma das perguntas de exemplo! 📊", source:"Painel do professor" };
+
 export const BOT_DEFAULT = { text:"Boa pergunta! Recomendo verificar na **Biblioteca** os materiais da matéria correspondente. Se precisar de mais ajuda, fale com seu professor pelo feed. 📚", source:"Biblioteca › Pesquisa geral" };
 
 export const QUIZ_QUESTIONS = [

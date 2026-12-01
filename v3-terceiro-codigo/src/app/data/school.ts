@@ -63,6 +63,24 @@ export const CHAT_INIT = [
   { id:6, user:"Larissa",   me:false, text:"Já vi! Recomendo muito 👏",                      h:"10:31", ini:"LP", col:"#7d5a00" },
 ];
 
+export type ChatMessage = (typeof CHAT_INIT)[number];
+
+export const CHAT_BY_TURMA: Record<string, ChatMessage[]> = {
+  "5º Ano B": CHAT_INIT,
+  "6º Ano C": [
+    { id:101, user:"Maria F.",   me:false, text:"Alguém entendeu a lista de porcentagem?",      h:"09:02", ini:"MF", col:"#c0392b" },
+    { id:102, user:"Rafael S.",  me:false, text:"Eu não 😕 a 3 e a 4 eu travei",                h:"09:05", ini:"RS", col:"#1a5276" },
+    { id:103, user:"Beatriz L.", me:false, text:"Tem um vídeo do prof na Biblioteca que ajuda!", h:"09:07", ini:"BL", col:"#7d5a00" },
+  ],
+  "7º Ano A": [
+    { id:201, user:"Vitória A.", me:false, text:"A prova de equações é na quinta, né?",  h:"14:10", ini:"VA", col:"#003087" },
+    { id:202, user:"Renato S.",  me:false, text:"Isso, quinta no primeiro horário",       h:"14:12", ini:"RS", col:"#3a9d5c" },
+    { id:203, user:"Lucas T.",   me:false, text:"Vou revisar o capítulo 4 hoje à noite",  h:"14:20", ini:"LT", col:"#c0392b" },
+  ],
+};
+
+export const TEACHER_TURMAS = Object.keys(CHAT_BY_TURMA);
+
 export const CLASS_RANKING_DEMO = [
   { name:"Ana Clara",  exp:342, level:4 },
   { name:"João V.",    exp:289, level:3 },

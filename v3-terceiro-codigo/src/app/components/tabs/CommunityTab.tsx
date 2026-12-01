@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { Send, AlertTriangle, Lock, Flag, Shield } from "lucide-react";
-import { CHAT_INIT } from "@/app/data/school";
+import { CHAT_BY_TURMA, TEACHER_TURMAS, type ChatMessage } from "@/app/data/school";
 import type { AppUser } from "@/app/types";
 import { checkWord } from "@/app/utils/moderation";
 
 export function CommunityTab({ user, onGainExp }: { user:AppUser; onGainExp?:(amount:number, reason:string)=>void }) {
-  const [msgs, setMsgs] = useState(CHAT_INIT);
+  const isTeacher = user.role==="teacher";
+  const ownTurma = `${user.grade} ${user.turma}`;
+  const [turma, setTurma] = useState(isTeacher ? TEACHER_TURMAS[0] : ownTurma);
+  const [chats, setChats] = useState<Record<string, ChatMessage[]>>(CHAT_BY_TURMA);
+  const msgs = chats[turma] ?? [];
   const [text, setText] = useState("");
   const [warn, setWarn] = useState("");
   const [reportToast, setReportToast] = useState(false);
@@ -18,7 +22,8 @@ export function CommunityTab({ user, onGainExp }: { user:AppUser; onGainExp?:(am
     if (!text.trim()) return;
     const now = new Date();
     const h = `${now.getHours().toString().padStart(2,"0")}:${now.getMinutes().toString().padStart(2,"0")}`;
-    setMsgs(m => [...m, { id:Date.now(), user:"Você", me:true, text:text.trim(), h, ini, col:"#0a6b38" }]);
+    const message = { id:Date.now(), user:isTeacher ? `Prof. ${user.name}` : "Você", me:true, text:text.trim(), h, ini, col:"#0a6b38" };
+    setChats(all => ({ ...all, [turma]: [...(all[turma] ?? []), message] }));
     setText(""); setWarn("");
     onGainExp?.(3, "Enviou mensagem para a turma");
   };
@@ -33,9 +38,19 @@ export function CommunityTab({ user, onGainExp }: { user:AppUser; onGainExp?:(am
       <div className="max-w-[700px] w-full mx-auto flex flex-col overflow-hidden">
         <div className="px-6 py-4 border-b border-border bg-card flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-sm" style={{ background:"linear-gradient(135deg,#0a6b38,#3a9d5c)" }}>{user.turma||"T"}</div>
-            <div><p className="font-black text-foreground">{user.grade} {user.turma} · Comunidade da turma</p><div className="flex items-center gap-1 mt-0.5"><Lock className="w-3 h-3 text-primary" /><p className="text-xs text-primary font-semibold">{isReadonly ? `Visualizando como responsável de ${user.guardianOf}` : "Somente alunos desta turma"}</p></div></div>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-sm flex-shrink-0" style={{ background:"linear-gradient(135deg,#0a6b38,#3a9d5c)" }}>{turma.split(" ").pop()}</div>
+            <div className="min-w-0"><p className="font-black text-foreground">{turma} · Comunidade da turma</p><div className="flex items-center gap-1 mt-0.5"><Lock className="w-3 h-3 text-primary flex-shrink-0" /><p className="text-xs text-primary font-semibold">{isReadonly ? `Visualizando como responsável de ${user.guardianOf}` : isTeacher ? "Você é professor desta turma" : "Somente alunos desta turma"}</p></div></div>
           </div>
+          {isTeacher && (
+            <div className="flex gap-2 overflow-x-auto mt-3 -mx-1 px-1 pb-1" role="tablist" aria-label="Turmas">
+              {TEACHER_TURMAS.map(t => (
+                <button key={t} role="tab" aria-selected={turma===t} onClick={() => { setTurma(t); setWarn(""); }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${turma===t ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:bg-secondary"}`}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
           {msgs.map(m => (
@@ -65,8 +80,8 @@ export function CommunityTab({ user, onGainExp }: { user:AppUser; onGainExp?:(am
         {!isReadonly && (
           <div className="flex-shrink-0 border-t border-border bg-card">
             {warn && <div className="mx-6 mt-2 flex items-center gap-2 bg-red-50 rounded-xl px-3 py-1.5"><AlertTriangle className="w-3 h-3 text-red-500" /><p className="text-xs text-red-700">{warn}</p></div>}
-            <div className="flex items-center gap-3 px-6 py-3">
-              <input className="flex-1 bg-muted rounded-2xl px-4 py-2.5 text-sm outline-none" placeholder="Mensagem para sua turma..." value={text} onChange={e => { setText(e.target.value); setWarn(""); }} onKeyDown={e => e.key==="Enter" && send()} />
+            <div className="flex items-center gap-3 py-3 pl-6 pr-20 md:pr-6">
+              <input className="flex-1 bg-muted rounded-2xl px-4 py-2.5 text-sm outline-none" placeholder={isTeacher ? `Mensagem para o ${turma}...` : "Mensagem para sua turma..."} value={text} onChange={e => { setText(e.target.value); setWarn(""); }} onKeyDown={e => e.key==="Enter" && send()} />
               <button onClick={send} disabled={!text.trim()} className="w-10 h-10 bg-primary rounded-full flex items-center justify-center flex-shrink-0 disabled:opacity-40"><Send className="w-4 h-4 text-white" /></button>
             </div>
           </div>
