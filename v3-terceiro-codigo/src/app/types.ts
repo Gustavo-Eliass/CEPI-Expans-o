@@ -17,13 +17,15 @@ export interface Activity {
 
 export interface ExpEntry { id:number; reason:string; amount:number; time:string; }
 
-export interface Teacher { id: number; name: string; subj: string; ini: string; col: string; photo: string; }
+export interface Teacher { id: number; name: string; subj: string; ini: string; col: string; photo: string; isCoordination?: boolean; }
 
 export interface Story { id: number; t: Teacher; viewed: boolean; img: string; caption: string; }
 
 export interface Comment { id: number; user: string; text: string; age: string; }
 
-export interface Post { id: number; t: Teacher; age: string; subj: string; body: string; img: string | null; likes: number; liked: boolean; comments: Comment[]; }
+export interface PostMedia { url: string; kind: "image" | "video"; name: string; }
+
+export interface Post { id: number; t: Teacher; age: string; subj: string; body: string; img: string | null; media?: PostMedia; likes: number; liked: boolean; comments: Comment[]; }
 
 export interface ReportItem {
   id: number; type: "post"|"story"|"message";

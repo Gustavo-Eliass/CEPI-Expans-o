@@ -1,4 +1,4 @@
-import { Shield } from "lucide-react";
+import { Shield, Megaphone, ImagePlus } from "lucide-react";
 import { Tag } from "@/app/components/common/Tag";
 import { TeacherAvatar } from "@/app/components/common/TeacherAvatar";
 import { PostCard } from "@/app/components/feed/PostCard";
@@ -6,11 +6,12 @@ import { unsplash, TEACHERS } from "@/app/data/feed";
 import { AGENDA_DATA } from "@/app/data/school";
 import type { AppUser, Story, Post } from "@/app/types";
 
-export function FeedTab({ user, posts, stories, onLike, onComment, onStory, onReport, onReportStory, onGainExp }: {
+export function FeedTab({ user, posts, stories, onLike, onComment, onStory, onReport, onReportStory, onGainExp, onCreatePost }: {
   user:AppUser; posts:Post[]; stories:Story[];
   onLike:(id:number)=>void; onComment:(p:Post)=>void; onStory:(s:Story)=>void;
   onReport:(p:Post)=>void; onReportStory:(s:Story)=>void;
   onGainExp?:(amount:number, reason:string)=>void;
+  onCreatePost?:()=>void;
 }) {
   const isReadonly = user.role==="guardian" || user.role==="coordinator";
   const handleShare = (p:Post) => onGainExp?.(8, `Compartilhou post de ${p.t.name.split(" ")[0]}`);
@@ -29,6 +30,13 @@ export function FeedTab({ user, posts, stories, onLike, onComment, onStory, onRe
               <Shield className="w-5 h-5 text-blue-600 flex-shrink-0" />
               <p className="text-sm text-blue-800 font-medium">Você está vendo o feed como <strong>coordenação</strong>. Use “Denunciar post” no menu ⋯ para enviar um item à fila de denúncias.</p>
             </div>
+          )}
+          {onCreatePost && (
+            <button onClick={onCreatePost} className="w-full bg-card border border-border rounded-2xl p-4 flex items-center gap-3 text-left hover:shadow-md transition-shadow">
+              <div className="w-10 h-10 rounded-full bg-[#1a5276] flex items-center justify-center flex-shrink-0"><Megaphone className="w-5 h-5 text-white" /></div>
+              <span className="flex-1 bg-muted rounded-2xl px-4 py-2.5 text-sm text-muted-foreground">Publicar um comunicado para a escola...</span>
+              <ImagePlus className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+            </button>
           )}
           <div className="bg-card border border-border rounded-2xl p-4">
             <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-3">Stories dos professores</p>

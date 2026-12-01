@@ -6,15 +6,17 @@ import { NotificationsBell } from "@/app/components/notifications/NotificationsB
 import { NOTIFICATIONS_BY_ROLE } from "@/app/data/notifications";
 import { CePiBotPanel } from "@/app/components/bot/CePiBotPanel";
 import { StoryViewer } from "@/app/components/feed/StoryViewer";
+import { CoordinatorPostModal } from "@/app/components/modals/CoordinatorPostModal";
 import { ReportModal } from "@/app/components/modals/ReportModal";
 import { FeedTab } from "@/app/components/tabs/FeedTab";
 import { CoordAIDecided } from "@/app/components/coordinator/CoordAIDecided";
 import { CoordAIFlagged } from "@/app/components/coordinator/CoordAIFlagged";
 import { CoordDashboard } from "@/app/components/coordinator/CoordDashboard";
 import { CoordReportsQueue } from "@/app/components/coordinator/CoordReportsQueue";
+import { COORDINATION_AUTHOR } from "@/app/data/feed";
 import { COORD_AI_FLAGGED_INIT, COORD_AI_DECIDED_INIT } from "@/app/data/moderation";
 import { buildReport } from "@/app/utils/reports";
-import type { CoordTab, AppUser, ReportItem, AIDecidedItem, SharedFeed, NotificationTarget, Post, Story } from "@/app/types";
+import type { CoordTab, AppUser, ReportItem, AIDecidedItem, SharedFeed, NotificationTarget, Post, PostMedia, Story } from "@/app/types";
 
 export function CoordinatorShell({ user, onLogout, feed }: { user:AppUser; onLogout:()=>void; feed:SharedFeed }) {
   const { posts, stories, setStories, reports, setReports } = feed;
@@ -26,6 +28,7 @@ export function CoordinatorShell({ user, onLogout, feed }: { user:AppUser; onLog
   const [activeStory, setActiveStory] = useState<Story|null>(null);
   const [reportPost, setReportPost] = useState<Post|null>(null);
   const [reportStory, setReportStory] = useState<Story|null>(null);
+  const [showPostModal, setShowPostModal] = useState(false);
   const ini = user.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
 
   const navItems: { key:CoordTab; Icon:React.ElementType; label:string; badge?:number }[] = [
@@ -38,6 +41,10 @@ export function CoordinatorShell({ user, onLogout, feed }: { user:AppUser; onLog
 
   const openNotificationTarget = (target:NotificationTarget) => {
     if (navItems.some(n => n.key===target)) setTab(target as CoordTab);
+  };
+
+  const publishAnnouncement = (body:string, media?:PostMedia) => {
+    feed.setPosts(ps => [{ id:Date.now(), t:COORDINATION_AUTHOR, age:"agora", subj:"Comunicado", body, img:null, media, likes:0, liked:false, comments:[] }, ...ps]);
   };
 
   const openStory = (story:Story) => {
@@ -93,7 +100,7 @@ export function CoordinatorShell({ user, onLogout, feed }: { user:AppUser; onLog
         </header>
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {tab==="dashboard"  && <CoordDashboard reports={reports} aiReports={aiReports} aiDecidedCount={aiDecided.length} />}
-          {tab==="feed"       && <FeedTab user={user} posts={posts} stories={stories} onLike={() => {}} onComment={() => {}} onStory={openStory} onReport={setReportPost} onReportStory={setReportStory} />}
+          {tab==="feed"       && <FeedTab user={user} posts={posts} stories={stories} onLike={() => {}} onComment={() => {}} onStory={openStory} onReport={setReportPost} onReportStory={setReportStory} onCreatePost={() => setShowPostModal(true)} />}
           {tab==="reports"    && <CoordReportsQueue reports={reports} setReports={setReports} coordName={user.name} />}
           {tab==="ai-flagged" && <CoordAIFlagged items={aiReports} setItems={setAiReports} coordName={user.name} />}
           {tab==="ai-decided" && <CoordAIDecided items={aiDecided} onReopen={reopenForReview} />}
@@ -125,6 +132,7 @@ export function CoordinatorShell({ user, onLogout, feed }: { user:AppUser; onLog
       {showBot && <CePiBotPanel onClose={() => setShowBot(false)} user={user} />}
 
       {activeStory && <StoryViewer story={activeStory} all={stories} onClose={() => setActiveStory(null)} onNav={id => { const s=stories.find(x=>x.id===id); if (s) openStory(s); }} onReport={() => { setReportStory(activeStory); setActiveStory(null); }} />}
+      {showPostModal && <CoordinatorPostModal onClose={() => setShowPostModal(false)} onPublish={publishAnnouncement} />}
       {(reportPost||reportStory) && <ReportModal contentType={reportPost?"post":"story"} onClose={() => { setReportPost(null); setReportStory(null); }} onSubmit={(reason, detail) => setReports(rs => [buildReport({ post:reportPost, story:reportStory }, user, reason, detail), ...rs])} />}
     </div>
   );

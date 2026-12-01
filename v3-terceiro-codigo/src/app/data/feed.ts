@@ -11,6 +11,10 @@ export const TEACHERS: Teacher[] = [
   { id:5, name:"Fernanda Costa", subj:"Geografia",  ini:"FC", col:"#1a5276", photo:"1590649880765-91b1956b8276" },
 ];
 
+export const COORDINATION_AUTHOR: Teacher = { id:0, name:"Coordenação CEPI", subj:"Comunicado", ini:"CO", col:"#1a5276", photo:"", isCoordination:true };
+
+export const authorName = (t: Teacher) => t.isCoordination ? t.name : `Prof. ${t.name}`;
+
 export const GUARDIANS = [
   { name:"Ana",   children:[{ name:"Arthur", grade:"5º Ano", turma:"B" },{ name:"João", grade:"4º Ano", turma:"A" }] },
   { name:"Pedro", children:[{ name:"Maria",  grade:"6º Ano", turma:"C" }] },
